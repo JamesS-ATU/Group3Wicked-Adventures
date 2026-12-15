@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../WickedAdventures.Test/WickedAdventures.Test.csproj" />
+  <Project Path="WickedAdventures.csproj" />
+</Solution>
