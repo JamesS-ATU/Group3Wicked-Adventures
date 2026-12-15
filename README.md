@@ -1,32 +1,26 @@
-# Group3: Wicked-Adventures
+# Group 3: Wicked Adventures
+
 An online booking system for a range of horror-themed adventure parks.
 
-# Team Members 
+## Team Members
 
-Mike Griffin
+- Mike Griffin
+- Gavin Hughes
+- Luiz Cleverson Vaz
+- Ruairí Ó Hógartaigh
+- Seang Chiw
+- Sandy Gallagher
+- James Smith
+- Michael Turvey
+- Pauric Dawson (Supervisor)
 
-Gavin Hughes
+## Team Meetings
 
-Luiz Cleverson Vaz
+**Schedule:** Tuesdays & Fridays
 
-Ruairí Ó Hógartaigh
+## Sprints
 
-Seang Chiw
-
-Sandy Gallagher
-
-James Smith
-
-Michael Turvey
-
-Pauric Dawson (Supervisor)
-
-
-# Team Meetings
-
-Tuesdays & Fridays
-
-# Sprints
-
-Sprint 1 - December 1 - December 15
-Sprint 2 - TBD
+| Sprint | Dates |
+|---------|---------|
+| Sprint 1 | 1 December – 15 December |
+| Sprint 2 | TBD |
