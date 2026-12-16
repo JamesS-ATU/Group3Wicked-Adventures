@@ -2,7 +2,14 @@
     ViewData["Title"] = "Home Page";
 }
 
+@if (TempData["BookingConfirmation"] is string confirmation)
+{
+    <div class="alert alert-success" role="alert">
+        @confirmation
+    </div>
+}
+
 <div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+    <h1 class="display-4">Wednesday’s Wicked Adventures </h1>
+    <img src="~/images/park2.png" width="600" height="340" alt="Park logo" asp-append-version="true" />
 </div>
