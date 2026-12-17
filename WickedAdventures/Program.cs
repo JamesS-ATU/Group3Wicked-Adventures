@@ -1,9 +1,24 @@
+using Microsoft.EntityFrameworkCore;
+using WickedAdventures.Data;
+using WickedAdventures.Models;
 var builder = WebApplication.CreateBuilder(args);
+var connectionString = builder.Configuration.GetConnectionString("WickedAdventuresContext") ?? throw new InvalidOperationException("Connection string 'WickedAdventuresContext' not found.");
+
+builder.Services.AddDbContext<WickedAdventuresContext>(options => options.UseSqlServer(connectionString));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var db = services.GetRequiredService<WickedAdventuresContext>();
+
+    db.Database.Migrate();
+    SeedData.Initialize(services);
+}
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
