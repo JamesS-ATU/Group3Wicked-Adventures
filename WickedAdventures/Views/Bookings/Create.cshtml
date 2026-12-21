@@ -1,0 +1,78 @@
+@model WickedAdventures.Models.Booking
+
+@{
+    ViewData["Title"] = "Create";
+    var adventureTypes = ViewBag.AdventureType as IEnumerable<WickedAdventures.Models.AdventureType>
+                       ?? Enumerable.Empty<WickedAdventures.Models.AdventureType>();
+}
+
+
+
+<h1>Create</h1>
+
+<h4>Booking</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group">
+                <label asp-for="AdventureType" class="control-label"></label>
+                <select asp-for="AdventureType" id="adventureTypeSelect" class="form-control">
+                    <option value="">-- Select an Adventure --</option>
+                    @foreach (var item in adventureTypes)
+                    {
+                        <option value="@item.Name" data-price="@item.Price">@item.Name</option>
+                    }
+                </select>
+                <span asp-validation-for="AdventureType" class="text-danger"></span>
+            </div>
+            
+
+
+            <div class="form-group">
+                <label asp-for="CustomerRef" class="control-label"></label>
+                <input asp-for="CustomerRef" class="form-control" />
+                <span asp-validation-for="CustomerRef" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="BookingDate" class="control-label"></label>
+                <input asp-for="BookingDate" class="form-control" />
+                <span asp-validation-for="BookingDate" class="text-danger"></span>
+            </div>
+
+
+
+            <div class="form-group">
+                <label asp-for="Price" class="control-label"></label>
+                <input asp-for="Price" id="priceInput" class="form-control" readonly />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+                <a asp-area="" asp-controller="Home" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+    @section Scripts {
+        @{
+            await Html.RenderPartialAsync("_ValidationScriptsPartial");
+        }
+        <script>
+            const adventureSelect = document.getElementById("adventureTypeSelect");
+            const priceInput = document.getElementById("priceInput");
+
+            function updatePrice() {
+                const selectedOption = adventureSelect.options[adventureSelect.selectedIndex];
+                priceInput.value = selectedOption?.dataset.price ?? "";
+            }
+
+            adventureSelect.addEventListener("change", updatePrice);
+            updatePrice();
+        </script>
+    }
