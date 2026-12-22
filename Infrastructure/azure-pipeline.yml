@@ -1,0 +1,141 @@
+trigger:
+  - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  # Build configuration
+  buildConfiguration: 'Release'
+
+  # Azure configuration
+  azureSubscription: 'Azure subscription 1 (6c6fa6b0-6969-40d9-ba4f-a758b65e8ed1)'
+  subscriptionId: '6c6fa6b0-6969-40d9-ba4f-a758b65e8ed1'
+  resourceGroupName: 'RG-wickedadventures'
+  location: 'West Europe'
+  webAppName: 'wickedadventures-web-app'
+
+  # Docker configuration
+  containerRegistry: 'wickedadventuresDockerConnection'
+  repositoryName: 'wickedadventures'
+
+  # Project paths relative to repository root
+  projectPath: 'WickedAdventures/WickedAdventures.csproj'
+  testProjectPath: 'WickedAdventures.Test/WickedAdventures.Test.csproj'
+  dockerfilePath: 'WickedAdventures/Dockerfile'
+  infrastructurePath: 'Infrastructure'
+
+# ============================================================================
+# CONTINUOUS INTEGRATION
+# ============================================================================
+
+stages:
+
+- stage: Build
+  displayName: 'Continuous Integration'
+
+  jobs:
+
+  - job: BuildAndTest
+    displayName: 'Build, Test and Package'
+
+    steps:
+
+    # ------------------------------------------------------------------------
+    # Install .NET 10 SDK
+    # ------------------------------------------------------------------------
+
+    - task: UseDotNet@2
+      displayName: 'Install .NET 10 SDK'
+      inputs:
+        packageType: 'sdk'
+        version: '10.x'
+
+    # ------------------------------------------------------------------------
+    # Restore NuGet Packages
+    # ------------------------------------------------------------------------
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Restore Packages'
+      inputs:
+        command: 'restore'
+        projects: |
+          $(projectPath)
+          $(testProjectPath)
+
+    # ------------------------------------------------------------------------
+    # Build Application and Test Projects
+    # ------------------------------------------------------------------------
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Build Projects'
+      inputs:
+        command: 'build'
+        projects: |
+          $(projectPath)
+          $(testProjectPath)
+        arguments: '--configuration $(buildConfiguration) --no-restore'
+
+    # ------------------------------------------------------------------------
+    # Execute Unit Tests
+    # ------------------------------------------------------------------------
+
+    - task: DotNetCoreCLI@2
+      displayName: 'Execute Unit Tests'
+      inputs:
+        command: 'test'
+        projects: '$(testProjectPath)'
+        arguments: '--configuration $(buildConfiguration) --no-build --collect:"XPlat Code Coverage"'
+        publishTestResults: true
+
+    # ------------------------------------------------------------------------
+    # Publish Code Coverage
+    # ------------------------------------------------------------------------
+
+    - task: PublishCodeCoverageResults@2
+      displayName: 'Publish Code Coverage'
+      condition: succeededOrFailed()
+      inputs:
+        summaryFileLocation: '$(Agent.TempDirectory)/**/coverage.cobertura.xml'
+      continueOnError: true
+
+    # ------------------------------------------------------------------------
+    # Build and Push Docker Image
+    # ------------------------------------------------------------------------
+
+    - task: Docker@2
+      displayName: 'Build and Push Docker Image'
+      inputs:
+        command: 'buildAndPush'
+        containerRegistry: '$(containerRegistry)'
+        repository: '$(repositoryName)'
+        Dockerfile: '$(Build.SourcesDirectory)/$(dockerfilePath)'
+        buildContext: '$(Build.SourcesDirectory)'
+        tags: |
+          $(Build.BuildId)
+          latest
+
+    # ------------------------------------------------------------------------
+    # Copy Bicep Infrastructure Files
+    # ------------------------------------------------------------------------
+
+    - task: CopyFiles@2
+      displayName: 'Copy Infrastructure Files'
+      inputs:
+        SourceFolder: '$(Build.SourcesDirectory)/$(infrastructurePath)'
+        Contents: |
+          **/*.bicep
+          **/*.bicepparam
+          **/*.json
+        TargetFolder: '$(Build.ArtifactStagingDirectory)/Infrastructure'
+
+    # ------------------------------------------------------------------------
+    # Publish Pipeline Artifacts
+    # ------------------------------------------------------------------------
+
+    - task: PublishPipelineArtifact@1
+      displayName: 'Publish Build Artifacts'
+      inputs:
+        targetPath: '$(Build.ArtifactStagingDirectory)'
+        artifact: 'drop'
+        publishLocation: 'pipeline'
