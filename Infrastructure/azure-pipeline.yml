@@ -12,7 +12,7 @@ variables:
   azureSubscription: 'Azure subscription 1 (6c6fa6b0-6969-40d9-ba4f-a758b65e8ed1)'
   subscriptionId: '6c6fa6b0-6969-40d9-ba4f-a758b65e8ed1'
   resourceGroupName: 'RG-wickedadventures'
-  location: 'West Europe'
+  location: 'France Central'
   webAppName: 'wickedadventures-web-app'
 
   # Docker configuration
